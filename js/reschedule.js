@@ -47,13 +47,13 @@
   }
 
   // An empty date puts the match back on its original day.
-  async function saveDate(id, date) {
+  async function saveDate(id, date, pin) {
     if (date && !DATE_PATTERN.test(date)) throw new Error("Invalid date");
     if (isShared()) {
       const response = await fetch(storeUrl(), {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ matchId: id, date: date || "" })
+        body: JSON.stringify({ action: "date", pin: pin || "", matchId: id, date: date || "" })
       });
       const result = await response.json();
       if (!result.ok) throw new Error(result.error || "Date change rejected");

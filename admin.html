@@ -3,43 +3,74 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Update scores · Newroz TT Tournament</title>
+  <title>Admin · Newroz TT Tournament</title>
   <meta name="theme-color" content="#F8FAFC">
   <link rel="stylesheet" href="css/app.css">
 </head>
-<body>
+<body class="admin-page">
   <header class="topbar">
     <div class="wrap">
-      <h1>Organiser update page</h1>
-      <p>Players should use the public app. This page is only for you.</p>
+      <h1>Organiser admin</h1>
+      <p>Update scores and match dates from your phone. Players use the public app.</p>
+      <p class="source"><a href="index.html">Open the public tournament app</a></p>
     </div>
   </header>
+
   <main class="wrap">
-    <section class="admin-box">
-      <h2>How to update scores</h2>
-      <ol>
-        <li>Open your Google Sheet:
-          <a href="https://docs.google.com/spreadsheets/d/1uoLKmSHsbHrmIjcy1De9955px7MKwgjORqtWif8cyok/edit" target="_blank" rel="noreferrer">Newroz TT Schedule</a>
-        </li>
-        <li>Fill only the yellow cells: sets won for Player 1 and Player 2.</li>
-        <li>Because every league match plays all 3 sets, enter <code>3</code> and <code>0</code>, or <code>2</code> and <code>1</code>.</li>
-        <li>For a group final, the first player to 4 sets wins. Enter scores such as <code>4</code> and <code>2</code>.</li>
-        <li>The public app reads the sheet automatically. Players just refresh the website.</li>
-      </ol>
-      <p><a href="index.html">Open the public tournament app</a></p>
+    <section id="adminLock" class="admin-box admin-lock">
+      <h2>Enter PIN</h2>
+      <p>This page is only for the organiser.</p>
+      <form id="adminPinForm">
+        <label>
+          PIN
+          <input id="adminPin" type="password" inputmode="numeric" autocomplete="current-password" required>
+        </label>
+        <button type="submit">Unlock admin</button>
+      </form>
+      <p id="adminPinError" class="admin-error" role="alert"></p>
     </section>
-    <section class="admin-box">
-      <h2>Keep the sheet public</h2>
-      <p>The website can only read the sheet if anyone with the link can view it. Do not give players edit access.</p>
-    </section>
-    <section class="admin-box">
-      <h2>Postpone a match</h2>
-      <ol>
-        <li>Type the new date in column J of the Schedule sheet, on that match row. Use day/month/year, for example <code>08/01/2027</code>.</li>
-        <li>To undo, clear column J.</li>
-      </ol>
-      <p>Do not type over the Date column. Those dates are formulas.</p>
+
+    <section id="adminApp" class="hidden">
+      <div class="admin-toolbar">
+        <p id="adminShareStatus"></p>
+        <button type="button" id="adminLockAgain">Lock</button>
+      </div>
+      <p id="adminStatus" class="admin-status" role="status"></p>
+
+      <nav class="admin-tabs">
+        <button type="button" class="tab active" data-admin-tab="league">League</button>
+        <button type="button" class="tab" data-admin-tab="finals">Finals</button>
+      </nav>
+
+      <div id="adminLeague">
+        <div class="day-nav">
+          <button type="button" id="adminPrevDay" aria-label="Previous day">‹</button>
+          <div>
+            <h2 id="adminDayTitle">Match day</h2>
+            <p id="adminDayMeta"></p>
+          </div>
+          <button type="button" id="adminNextDay" aria-label="Next day">›</button>
+        </div>
+        <div id="adminLeagueList" class="admin-match-list"></div>
+      </div>
+
+      <div id="adminFinals" class="hidden">
+        <div class="section-head">
+          <h2>Group finals</h2>
+          <p>First to 4 sets. Save a score after the league is finished.</p>
+        </div>
+        <div id="adminFinalList" class="admin-match-list"></div>
+      </div>
     </section>
   </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/fallback-data.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/sheet.js"></script>
+  <script src="js/photos.js"></script>
+  <script src="js/reschedule.js"></script>
+  <script src="js/scores.js"></script>
+  <script src="js/admin.js"></script>
 </body>
 </html>

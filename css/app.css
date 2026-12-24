@@ -522,6 +522,7 @@ img.avatar { object-fit: cover; }
   padding: 16px;
   background: rgba(19, 78, 74, 0.28);
 }
+.date-overlay.hidden { display: none; }
 .date-dialog {
   width: min(420px, 100%);
   max-height: calc(100vh - 32px);
@@ -534,6 +535,7 @@ img.avatar { object-fit: cover; }
 }
 .date-dialog h3 { margin: 0 0 8px; }
 .date-dialog p { margin: 0 0 10px; }
+#editCalendar { margin: 8px 0 4px; }
 .date-edit-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
 .cancel-reschedule,
 .edit-match,
@@ -601,3 +603,84 @@ img.avatar { object-fit: cover; }
 .restore-date,
 .cancel-edit { padding: 8px 10px; }
 .match-actions { display: flex; align-items: center; gap: 8px; }
+
+.admin-page { padding-bottom: 28px; }
+.admin-page a { color: var(--primary); font-weight: 600; }
+.admin-lock { max-width: 420px; }
+.admin-lock form { display: grid; gap: 12px; }
+.admin-lock label { display: grid; gap: 6px; color: var(--secondary); }
+.pin-label {
+  display: grid;
+  gap: 6px;
+  color: var(--secondary);
+  margin: 10px 0;
+}
+.pin-label input,
+.admin-lock input,
+.admin-date input {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font: inherit;
+  color: var(--text);
+  background: var(--card);
+}
+.date-dialog .date-edit-actions button[type="submit"],
+.admin-lock button,
+.admin-toolbar button,
+.admin-score-buttons button,
+.admin-date button {
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.date-dialog .date-edit-actions button[type="submit"],
+.admin-lock button,
+.admin-score-buttons .save-score.active,
+.admin-date .save-date {
+  background: var(--primary);
+  color: var(--on-primary);
+  border: 0;
+}
+.admin-toolbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.admin-toolbar p, .admin-status { color: var(--secondary); margin: 0; }
+.admin-toolbar button,
+.admin-score-buttons .save-score,
+.admin-score-buttons .clear-score,
+.admin-date .restore-date,
+.date-dialog #restoreEditDate {
+  background: var(--card);
+  color: var(--primary);
+  border: 1px solid var(--primary);
+}
+.admin-tabs { display: flex; gap: 8px; margin: 8px 0 16px; }
+.admin-match-list { display: grid; gap: 14px; }
+.admin-match {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow-soft);
+}
+.admin-players { margin: 10px 0 4px; }
+.admin-score { margin: 0 0 12px; font-size: 20px; font-weight: 700; }
+.admin-score-buttons, .admin-date { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-date { margin-top: 12px; align-items: end; }
+.admin-date label { display: grid; gap: 6px; color: var(--secondary); font-size: 13px; }
+.admin-error { color: var(--danger); min-height: 1.2em; }
+.admin-score-buttons .clear-score:disabled,
+.admin-date .restore-date:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+@media (max-width: 700px) {
+  .admin-page { padding-bottom: 28px; }
+  .admin-toolbar { flex-direction: column; align-items: stretch; }
+}

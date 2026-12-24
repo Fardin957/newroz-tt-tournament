@@ -4,16 +4,16 @@ Public viewer for the Newroz table tennis league. Players can see matches, ranki
 
 ## How updates work
 
-1. Enter set scores in the Google Sheet yellow cells.
-2. League matches play all 3 sets, so enter `3-0` or `2-1`.
-3. The website reads the sheet and refreshes about every 45 seconds.
-4. Players only open the public page. They cannot edit scores.
+1. On the public app, tap **Edit** on a match.
+2. Enter the organiser PIN from `js/config.js`.
+3. Tap a day on the calendar to move the match. Tap **Original date** to put it back.
+4. Players can tap Edit, but they cannot save a date without the PIN.
+
+Scores are updated from the Google Sheet, or from `admin.html`.
+
+Keep the Google Sheet on **Anyone with the link can view**. The public app still reads the schedule from that sheet. You do not need to type scores in the yellow cells if you use the admin page.
 
 Sheet: [Newroz TT Singles Tournament](https://docs.google.com/spreadsheets/d/1uoLKmSHsbHrmIjcy1De9955px7MKwgjORqtWif8cyok/edit)
-
-Keep the sheet on **Anyone with the link can view**. Players do not need edit access.
-
-Organiser notes are on `admin.html`.
 
 ## Open locally
 
@@ -21,7 +21,10 @@ Organiser notes are on `admin.html`.
 python3 -m http.server 8080
 ```
 
-Then visit `http://localhost:8080`.
+- Public app: `http://localhost:8080`
+- Admin page: `http://localhost:8080/admin.html`
+
+Until the shared store below is connected, admin scores stay on that phone or computer only.
 
 ## Publish on GitHub Pages
 
@@ -33,7 +36,7 @@ Then visit `http://localhost:8080`.
 
 `https://YOUR-USERNAME.github.io/YOUR-REPO/`
 
-That GitHub Pages link is the public tournament website.
+That GitHub Pages link is the public tournament website. The organiser page is the same link with `admin.html` at the end.
 
 ## Match times
 
@@ -46,17 +49,18 @@ matchTimes: ["1:30 PM", "1:45 PM", "2:00 PM", "2:15 PM"]
 
 `startDateTime` drives the countdown. `matchTimes` sets the time shown for the 1st to 4th match of every day.
 
-## Shared player photos and new match dates
+## Shared scores, photos and new match dates
 
-On the Players tab, pick a name, then tap "Choose photo". Players cannot change match dates. To postpone a match, type the new date in column J of the Schedule sheet. The match then moves to the Reschedule tab. Until the steps below are done, photos are visible only on the device that saved them.
+The admin page, player photos and postponed dates can stay on one device, or they can be shared with every player. To share them:
 
 1. Open the tournament Google Sheet, then **Extensions > Apps Script**.
 2. Replace the code there with the contents of `apps-script/Code.gs` and save.
 3. **Deploy > New deployment > Web app**. Set **Execute as: Me** and **Who has access: Anyone**. Allow the permissions it asks for.
 4. Copy the web app URL (ends in `/exec`) into `photoUploadUrl` in `js/config.js`.
+5. Keep `organiserPin` in `js/config.js` the same as `ORGANISER_PIN` in `apps-script/Code.gs`.
 
-Anyone with the app link can still change a photo. Match dates are changed only in the Google Sheet.
+After that, a score saved on the admin page is written to the sheet and shown on every player's phone. Anyone with the app link can still change a photo. Match dates can be changed from Edit on the public app after the organiser PIN. Scores are changed from the sheet or the admin page.
 
-A "Remove photo" button appears under a player who has a photo. You can also delete its row in the **Photos** tab. A moved match is listed in the **New dates** tab. Delete that row, or clear column J, to put the match back.
+A "Remove photo" button appears under a player who has a photo. You can also delete its row in the **Photos** tab. A moved match is listed in the **New dates** tab.
 
-You can also type a new date in column J of the Schedule sheet, on that match's row. Leave column J empty to keep the automatic date. Do not type over the Date column: those dates are formulas.
+The default PIN is `newroz`. Change it in both files before you publish if you want a different PIN.
