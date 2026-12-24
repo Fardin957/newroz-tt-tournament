@@ -372,7 +372,19 @@ select:disabled { color: var(--muted); background: var(--mint); }
 .h2h-panel { margin: 14px 0 18px; }
 .h2h-panel h3 { margin: 0 0 6px; }
 .h2h-panel p { color: var(--secondary); }
-.h2h-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+.h2h-controls { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; margin: 10px 0; align-items: center; }
+#h2hReset,
+#photoReset {
+  background: var(--card);
+  color: var(--primary);
+  border: 1px solid var(--primary);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+#h2hReset:hover,
+#photoReset:hover { background: var(--primary); color: var(--on-primary); }
 .h2h-score { font-size: 18px; color: var(--text); }
 .badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
 .badges span, .badge {

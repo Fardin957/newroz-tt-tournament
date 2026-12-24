@@ -481,6 +481,7 @@
         <div class="h2h-controls">
           <select id="h2hLeft" aria-label="First player">${options(state.h2hLeft)}</select>
           <select id="h2hRight" aria-label="Second player">${options(state.h2hRight)}</select>
+          ${state.h2hLeft || state.h2hRight ? `<button type="button" id="h2hReset">Reset</button>` : ""}
         </div>
         ${result}
       </section>
@@ -545,6 +546,7 @@
             ${names.map((name) => `<option ${name === state.photoPlayer ? "selected" : ""}>${name}</option>`).join("")}
           </select>
           <button id="choosePhoto" type="button" ${state.photoPlayer ? "" : "disabled"}>Choose photo</button>
+          ${state.photoPlayer ? `<button type="button" id="photoReset">Reset</button>` : ""}
         </div>
         <p id="photoStatus" role="status">${state.photoStatus}</p>
       </section>
@@ -555,14 +557,22 @@
     const select = document.getElementById("photoPlayer");
     select.onchange = () => {
       state.photoPlayer = select.value;
-      document.getElementById("choosePhoto").disabled = !state.photoPlayer;
       setPhotoStatus("");
+      renderPlayers();
     };
     document.getElementById("choosePhoto").onclick = () => {
       if (!state.photoPlayer) return;
       els.photoInput.value = "";
       els.photoInput.click();
     };
+    const photoReset = document.getElementById("photoReset");
+    if (photoReset) {
+      photoReset.onclick = () => {
+        state.photoPlayer = null;
+        state.photoStatus = "";
+        renderPlayers();
+      };
+    }
     els.views.players.querySelectorAll(".remove-photo").forEach((button) => {
       button.onclick = () => removePhoto(button.dataset.player);
     });
@@ -610,6 +620,14 @@
       state.h2hRight = event.target.value;
       renderPlayers();
     };
+    const h2hReset = document.getElementById("h2hReset");
+    if (h2hReset) {
+      h2hReset.onclick = () => {
+        state.h2hLeft = null;
+        state.h2hRight = null;
+        renderPlayers();
+      };
+    }
     if (state.selectedPlayer) showPlayersMatches(state.selectedPlayer);
   }
 
