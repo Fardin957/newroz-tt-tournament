@@ -9,9 +9,6 @@
     h2hLeft: null,
     h2hRight: null,
     photoStatus: "",
-    dateStatus: "",
-    editingMatch: null,
-    calendarMonth: null,
     filters: { group: "All", player: "Everyone", status: "All" },
     data: null,
     tables: null
@@ -68,83 +65,6 @@
     return config.matchTimes[slot] || "Time to be set";
   }
 
-  function calendarHtml(match) {
-    const monthKey = state.calendarMonth || match.date.slice(0, 7);
-    const [year, month] = monthKey.split("-").map(Number);
-    const first = new Date(year, month - 1, 1);
-    const daysInMonth = new Date(year, month, 0).getDate();
-    const title = first.toLocaleDateString("en-GB", { month: "long", year: "numeric" });
-    const blanks = Array.from({ length: first.getDay() }, () => "<span></span>");
-    const days = Array.from({ length: daysInMonth }, (_, index) => {
-      const day = index + 1;
-      const iso = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-      return `<button type="button" class="cal-day ${iso === match.date ? "selected" : ""}" data-match="${match.id}" data-date="${iso}">${day}</button>`;
-    });
-    return `
-      <div class="calendar">
-        <div class="cal-nav">
-          <button type="button" class="cal-prev" aria-label="Previous month">‹</button>
-          <strong>${title}</strong>
-          <button type="button" class="cal-next" aria-label="Next month">›</button>
-        </div>
-        <div class="cal-week"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
-        <div class="cal-grid">${blanks.join("")}${days.join("")}</div>
-      </div>
-    `;
-  }
-
-  function shiftCalendarMonth(step) {
-    const [year, month] = state.calendarMonth.split("-").map(Number);
-    const next = new Date(year, month - 1 + step, 1);
-    state.calendarMonth = `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, "0")}`;
-    render();
-  }
-
-  function editingMatch() {
-    if (!state.editingMatch || !state.data) return null;
-    return [...state.data.matches, ...state.data.finals].find((item) => item.id === state.editingMatch) || null;
-  }
-
-  function renderDateOverlay() {
-    let overlay = document.getElementById("dateOverlay");
-    const match = editingMatch();
-    if (!match) {
-      if (overlay) overlay.remove();
-      return;
-    }
-    if (!overlay) {
-      overlay = document.createElement("div");
-      overlay.id = "dateOverlay";
-      document.body.appendChild(overlay);
-    }
-    const moved = match.originalDate && match.originalDate !== match.date;
-    const title = match.label || `Match ${match.id}`;
-    overlay.className = "date-overlay";
-    overlay.innerHTML = `
-      <div class="date-dialog" role="dialog" aria-label="Change match date">
-        <h3>${title}</h3>
-        <p class="muted">Current date: ${engine.formatLongDate(match.date)}. Tap a day to reschedule.</p>
-        ${calendarHtml(match)}
-        <div class="date-edit-actions">
-          ${moved ? `<button type="button" class="restore-date" data-match="${match.id}">Original date</button>` : ""}
-          <button type="button" class="cancel-edit">Cancel</button>
-        </div>
-        ${moved ? `<p class="muted">Was ${engine.formatLongDate(match.originalDate)}</p>` : ""}
-      </div>
-    `;
-    overlay.onclick = (event) => {
-      if (event.target === overlay) {
-        state.editingMatch = null;
-        render();
-      }
-    };
-    bindDateEditors(overlay);
-  }
-
-  function editButton(match) {
-    return `<button type="button" class="edit-match" data-match="${match.id}">Edit</button>`;
-  }
-
   function countdownParts() {
     const start = new Date(config.startDateTime).getTime();
     const diff = Math.max(0, start - Date.now());
@@ -187,7 +107,6 @@
           <span><strong>${matchTime(match)}</strong> · Match ${match.id}, Group ${match.group}, Round ${match.round}</span>
           <span class="match-actions">
             ${statusPill(matchStatus(match))}
-            ${editButton(match)}
           </span>
         </div>
         <div class="table-court">
@@ -275,13 +194,10 @@
         </div>
         <button type="button" id="nextDay" ${state.dayIndex === dates.length - 1 ? "disabled" : ""}>›</button>
       </div>
-      <p id="dateStatus" class="muted" role="status">${state.dateStatus}</p>
       <div class="day-stage">
         <div class="match-grid">${dayMatches.map(matchCard).join("") || "<p class=\"muted\">No matches left on this day. Moved matches are on the Reschedule tab.</p>"}</div>
       </div>
     `;
-    bindDateEditors(els.views.matches);
-    renderDateOverlay();
     renderCountdown();
     document.getElementById("prevDay").onclick = () => {
       state.dayIndex -= 1;
@@ -456,7 +372,6 @@
           <span>${resolved.label}, ${engine.formatLongDate(resolved.date)}</span>
           <span class="match-actions">
             ${statusPill(matchStatus(resolved))}
-            ${editButton(resolved)}
           </span>
         </div>
         <div class="table-court">
@@ -491,7 +406,6 @@
         ${isRescheduled(groupAFinal) ? "<p class=\"muted\">The Group A final was moved. See the Reschedule tab.</p>" : finalCard(groupAFinal, remainA)}
         ${isRescheduled(groupBFinal) ? "<p class=\"muted\">The Group B final was moved. See the Reschedule tab.</p>" : finalCard(groupBFinal, remainB)}
       </div>
-      <p id="finalDateStatus" class="muted" role="status">${state.dateStatus}</p>
       <section class="rules">
         <h3>Rules</h3>
         <ul>
@@ -504,8 +418,6 @@
         </ul>
       </section>
     `;
-    bindDateEditors(els.views.finals);
-    renderDateOverlay();
   }
 
   function playerMatches(name) {
@@ -778,10 +690,6 @@
         </div>
         <p class="muted">Original date: ${engine.formatLongDate(match.originalDate)}</p>
         <p>New date: ${engine.formatLongDate(match.date)}</p>
-        <div class="date-edit-actions">
-          ${editButton(match)}
-          <button type="button" class="cancel-reschedule" data-match="${match.id}">Cancel</button>
-        </div>
       </article>
     `;
   }
@@ -791,17 +699,12 @@
     els.views.reschedule.innerHTML = `
       <div class="section-head">
         <h2>Rescheduled matches</h2>
-        <p>Matches moved to a new date appear here. Cancel puts a match back on its original day.</p>
+        <p>Matches moved to a new date appear here.</p>
       </div>
-      <p class="muted" role="status">${state.dateStatus}</p>
       <div class="match-grid">
         ${moved.map(rescheduleCard).join("") || "<p class=\"muted\">No rescheduled matches.</p>"}
       </div>
     `;
-    bindDateEditors(els.views.reschedule);
-    els.views.reschedule.querySelectorAll(".cancel-reschedule").forEach((button) => {
-      button.onclick = () => changeMatchDate(Number(button.dataset.match), "");
-    });
   }
 
   function render() {
@@ -831,8 +734,7 @@
     });
   }
 
-  async function refresh(force) {
-    if (!force && state.editingMatch) return;
+  async function refresh() {
     const [data] = await Promise.all([
       window.TournamentSheet.loadTournament(),
       window.TournamentPhotos.loadPhotos(),
@@ -840,69 +742,6 @@
     ]);
     state.data = window.TournamentReschedule.applyDates(data);
     render();
-  }
-
-  function bindDateEditors(root) {
-    root.querySelectorAll(".edit-match").forEach((button) => {
-      button.onclick = () => {
-        const id = Number(button.dataset.match);
-        const match = [...state.data.matches, ...state.data.finals].find((item) => item.id === id);
-        state.editingMatch = id;
-        state.calendarMonth = (match.date || "2027-01-03").slice(0, 7);
-        state.dateStatus = "";
-        render();
-      };
-    });
-    root.querySelectorAll(".cancel-edit").forEach((button) => {
-      button.onclick = () => {
-        state.editingMatch = null;
-        render();
-      };
-    });
-    root.querySelectorAll(".cal-day").forEach((button) => {
-      button.onclick = () => changeMatchDate(Number(button.dataset.match), button.dataset.date);
-    });
-    root.querySelectorAll(".cal-prev").forEach((button) => {
-      button.onclick = () => shiftCalendarMonth(-1);
-    });
-    root.querySelectorAll(".cal-next").forEach((button) => {
-      button.onclick = () => shiftCalendarMonth(1);
-    });
-    root.querySelectorAll(".restore-date").forEach((button) => {
-      button.onclick = () => changeMatchDate(Number(button.dataset.match), "");
-    });
-  }
-
-  async function changeMatchDate(id, date) {
-    const match = [...state.data.matches, ...state.data.finals].find((item) => item.id === id);
-    const original = match.originalDate || match.date;
-    const nextDate = date && date !== original ? date : "";
-    state.dateStatus = nextDate ? `Moving match ${id}…` : `Putting match ${id} back on its original date…`;
-    render();
-    try {
-      await window.TournamentReschedule.saveDate(id, nextDate);
-      state.dateStatus = nextDate
-        ? `Match ${id} moved to ${engine.formatLongDate(nextDate)}.`
-        : `Match ${id} is back on its original date.`;
-      if (!window.TournamentReschedule.isShared()) {
-        state.dateStatus += " This change is on this device only until shared saving is set up.";
-      }
-      state.editingMatch = null;
-      await refresh(true);
-      if (nextDate) {
-        state.tab = "reschedule";
-      } else {
-        state.tab = match.stage === "final" ? "finals" : "matches";
-        const dates = [...new Set(state.data.matches.map(originalDate))].sort();
-        const index = dates.indexOf(original);
-        if (index !== -1) state.dayIndex = index;
-      }
-      render();
-    } catch (error) {
-      console.warn("Could not change the match date", error);
-      state.dateStatus = "The new date could not be saved. Please try again.";
-      render();
-    }
   }
 
   function closeWelcome() {

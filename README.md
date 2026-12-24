@@ -48,15 +48,15 @@ matchTimes: ["1:30 PM", "1:45 PM", "2:00 PM", "2:15 PM"]
 
 ## Shared player photos and new match dates
 
-On the Players tab, pick a name, then tap "Choose photo". On each match, tap Edit to change the date if a match is postponed. The match then moves to the Reschedule tab. Cancel on that tab puts it back on its original day. Until the steps below are done, photos and new dates are visible only on the device that saved them.
+On the Players tab, pick a name, then tap "Choose photo". Players cannot change match dates. To postpone a match, type the new date in column J of the Schedule sheet. The match then moves to the Reschedule tab. Until the steps below are done, photos are visible only on the device that saved them.
 
 1. Open the tournament Google Sheet, then **Extensions > Apps Script**.
 2. Replace the code there with the contents of `apps-script/Code.gs` and save.
 3. **Deploy > New deployment > Web app**. Set **Execute as: Me** and **Who has access: Anyone**. Allow the permissions it asks for.
 4. Copy the web app URL (ends in `/exec`) into `photoUploadUrl` in `js/config.js`.
 
-There is no PIN: anyone with the app link can change a photo or a match date.
+Anyone with the app link can still change a photo. Match dates are changed only in the Google Sheet.
 
-A "Remove photo" button appears under a player who has a photo. You can also delete its row in the **Photos** tab. A moved match is listed in the **New dates** tab. Delete that row, or tap **Original date** in the app, to put the match back.
+A "Remove photo" button appears under a player who has a photo. You can also delete its row in the **Photos** tab. A moved match is listed in the **New dates** tab. Delete that row, or clear column J, to put the match back.
 
 You can also type a new date in column J of the Schedule sheet, on that match's row. Leave column J empty to keep the automatic date. Do not type over the Date column: those dates are formulas.
