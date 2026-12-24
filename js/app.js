@@ -12,7 +12,7 @@
     filters: { group: "All", player: "Everyone", status: "All" },
     data: null,
     tables: null,
-    organiserPin: sessionStorage.getItem("newroz-tt-admin") || "",
+    organiserPin: "",
     pendingEditId: null,
     editingMatchId: null,
     calendarMonth: null
@@ -770,11 +770,12 @@
     });
   }
 
+  function lockOrganiser() {
+    state.organiserPin = "";
+  }
+
   function requestEdit(id) {
-    if (organiserUnlocked()) {
-      openEditor(id);
-      return;
-    }
+    lockOrganiser();
     state.pendingEditId = id;
     document.getElementById("pinError").textContent = "";
     document.getElementById("matchPin").value = "";
@@ -784,6 +785,7 @@
 
   function closePin() {
     state.pendingEditId = null;
+    lockOrganiser();
     document.getElementById("pinOverlay").classList.add("hidden");
   }
 
@@ -820,6 +822,7 @@
   }
 
   function openEditor(id) {
+    if (!organiserUnlocked()) return;
     const match = findMatch(id);
     if (!match) return;
     const shown = match.stage === "final"
@@ -847,10 +850,12 @@
   function closeEditor() {
     state.editingMatchId = null;
     state.calendarMonth = null;
+    lockOrganiser();
     document.getElementById("editOverlay").classList.add("hidden");
   }
 
   async function saveEditedDate(date) {
+    if (!organiserUnlocked()) return;
     const id = state.editingMatchId;
     document.getElementById("editStatus").textContent = date ? "Saving new date…" : "Restoring original date…";
     try {
@@ -907,9 +912,9 @@
       return;
     }
     state.organiserPin = pin;
-    sessionStorage.setItem("newroz-tt-admin", pin);
     const id = state.pendingEditId;
-    closePin();
+    state.pendingEditId = null;
+    document.getElementById("pinOverlay").classList.add("hidden");
     if (id) openEditor(id);
   });
   document.getElementById("cancelPin").onclick = closePin;

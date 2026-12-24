@@ -7,7 +7,7 @@ Public viewer for the Newroz table tennis league. Players can see matches, ranki
 1. On the public app, tap **Edit** on a match.
 2. Enter the organiser PIN from `js/config.js`.
 3. Tap a day on the calendar to move the match. Tap **Original date** to put it back.
-4. Players can tap Edit, but they cannot save a date without the PIN.
+4. Players can tap Edit, but they cannot save a date without the PIN. After Cancel, the next Edit asks for the PIN again.
 
 Scores are updated from the Google Sheet, or from `admin.html`.
 
