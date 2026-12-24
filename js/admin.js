@@ -21,8 +21,10 @@
     shareStatus: document.getElementById("adminShareStatus"),
     status: document.getElementById("adminStatus"),
     league: document.getElementById("adminLeague"),
+    reschedule: document.getElementById("adminReschedule"),
     finals: document.getElementById("adminFinals"),
     leagueList: document.getElementById("adminLeagueList"),
+    rescheduleList: document.getElementById("adminRescheduleList"),
     finalList: document.getElementById("adminFinalList"),
     dayTitle: document.getElementById("adminDayTitle"),
     dayMeta: document.getElementById("adminDayMeta"),
@@ -30,8 +32,16 @@
     nextDay: document.getElementById("adminNextDay")
   };
 
+  function isRescheduled(match) {
+    return Boolean(match.originalDate && match.originalDate !== match.date);
+  }
+
+  function scheduledDate(match) {
+    return match.originalDate || match.date;
+  }
+
   function leagueDays() {
-    return engine.uniqueDates(state.data.matches);
+    return [...new Set(state.data.matches.map(scheduledDate))].sort();
   }
 
   function defaultDayIndex(days) {
@@ -42,7 +52,8 @@
   }
 
   function matchTime(match) {
-    const sameDay = state.data.matches.filter((item) => item.date === match.date);
+    const day = scheduledDate(match);
+    const sameDay = state.data.matches.filter((item) => scheduledDate(item) === day);
     const slot = sameDay.findIndex((item) => item.id === match.id);
     return config.matchTimes[slot] || "Time to be set";
   }
@@ -66,13 +77,15 @@
     const score = played ? `${match.sets1}–${match.sets2}` : "No score yet";
     const blocked = match.stage === "final" && !canScoreFinal(match);
     const original = match.originalDate || match.date;
+    const moved = isRescheduled(match);
     return `
       <article class="admin-match" data-match="${match.id}">
         <div class="match-meta">
           <span><strong>${match.stage === "final" ? match.label : matchTime(match)}</strong> · Match ${match.id}${match.group ? `, Group ${match.group}` : ""}</span>
-          <span class="pill ${played ? "done" : "soon"}">${played ? "Finished" : "Upcoming"}</span>
+          <span class="pill ${played ? "done" : moved ? "moved" : "soon"}">${played ? "Finished" : moved ? "Rescheduled" : "Upcoming"}</span>
         </div>
         <p class="admin-players"><strong>${match.player1}</strong> vs <strong>${match.player2}</strong></p>
+        ${moved ? `<p class="muted">Original date: ${engine.formatLongDate(original)}</p><p>New date: ${engine.formatLongDate(match.date)}</p>` : ""}
         <p class="admin-score">${score}</p>
         ${blocked ? `<p class="muted">Finish every league match before scoring this final.</p>` : `
           <div class="admin-score-buttons">
@@ -90,7 +103,7 @@
             <input type="date" class="admin-date-input" data-id="${match.id}" value="${match.date}">
           </label>
           <button type="button" class="save-date" data-id="${match.id}">Save date</button>
-          <button type="button" class="restore-date" data-id="${match.id}" ${match.originalDate ? "" : "disabled"}>Restore ${original === match.date ? "original date" : original}</button>
+          <button type="button" class="restore-date" data-id="${match.id}" ${moved ? "" : "disabled"}>${moved ? "Cancel, restore original date" : "Restore original date"}</button>
         </div>
       </article>
     `;
@@ -100,19 +113,34 @@
     const days = leagueDays();
     if (state.dayIndex >= days.length) state.dayIndex = Math.max(0, days.length - 1);
     const date = days[state.dayIndex];
-    const matches = state.data.matches.filter((match) => match.date === date);
+    const matches = state.data.matches.filter((match) => !isRescheduled(match) && match.date === date);
     els.dayTitle.textContent = engine.formatLongDate(date);
     els.dayMeta.textContent = `Day ${state.dayIndex + 1} of ${days.length}`;
     els.prevDay.disabled = state.dayIndex === 0;
     els.nextDay.disabled = state.dayIndex >= days.length - 1;
-    els.leagueList.innerHTML = matches.map(adminCard).join("");
+    els.leagueList.innerHTML = matches.map(adminCard).join("")
+      || `<p class="muted">No matches left on this day. Moved matches are on the Reschedule tab.</p>`;
     bindCards(els.leagueList);
+  }
+
+  function renderReschedule() {
+    const leagueComplete = state.data.matches.every(engine.matchPlayed);
+    const moved = [
+      ...state.data.matches,
+      ...state.data.finals.map((match) => engine.resolveFinalPlayers(match, state.tables, leagueComplete))
+    ].filter(isRescheduled);
+    els.rescheduleList.innerHTML = moved.map(adminCard).join("")
+      || `<p class="muted">No rescheduled matches.</p>`;
+    bindCards(els.rescheduleList);
   }
 
   function renderFinals() {
     const leagueComplete = state.data.matches.every(engine.matchPlayed);
-    const finals = state.data.finals.map((match) => engine.resolveFinalPlayers(match, state.tables, leagueComplete));
-    els.finalList.innerHTML = finals.map(adminCard).join("");
+    const finals = state.data.finals
+      .map((match) => engine.resolveFinalPlayers(match, state.tables, leagueComplete))
+      .filter((match) => !isRescheduled(match));
+    els.finalList.innerHTML = finals.map(adminCard).join("")
+      || `<p class="muted">No finals left on this tab. Moved finals are on the Reschedule tab.</p>`;
     bindCards(els.finalList);
   }
 
@@ -124,11 +152,13 @@
       : "Scores save on this phone only until the shared store URL is added.";
     els.status.textContent = state.status;
     els.league.classList.toggle("hidden", state.tab !== "league");
+    els.reschedule.classList.toggle("hidden", state.tab !== "reschedule");
     els.finals.classList.toggle("hidden", state.tab !== "finals");
     document.querySelectorAll("[data-admin-tab]").forEach((button) => {
       button.classList.toggle("active", button.dataset.adminTab === state.tab);
     });
     renderLeague();
+    renderReschedule();
     renderFinals();
   }
 

@@ -4,10 +4,12 @@ Public viewer for the Newroz table tennis league. Players can see matches, ranki
 
 ## How updates work
 
-1. On the public app, tap **Edit** on a match.
-2. Enter the organiser PIN from `js/config.js`.
-3. Tap a day on the calendar to move the match. Tap **Original date** to put it back.
-4. Players can tap Edit, but they cannot save a date without the PIN. After Cancel, the next Edit asks for the PIN again.
+Players only view the public app. They cannot edit match dates.
+
+1. Open `admin.html` and enter the organiser PIN from `js/config.js`.
+2. On **League** or **Finals**, change a match date and tap **Save date**.
+3. The moved match leaves that list and appears on the admin **Reschedule** tab, and on the public **Reschedule** tab.
+4. On admin **Reschedule**, tap **Cancel, restore original date** to put the match back.
 
 Scores are updated from the Google Sheet, or from `admin.html`.
 
@@ -59,7 +61,7 @@ The admin page, player photos and postponed dates can stay on one device, or the
 4. Copy the web app URL (ends in `/exec`) into `photoUploadUrl` in `js/config.js`.
 5. Keep `organiserPin` in `js/config.js` the same as `ORGANISER_PIN` in `apps-script/Code.gs`.
 
-After that, a score saved on the admin page is written to the sheet and shown on every player's phone. Anyone with the app link can still change a photo. Match dates can be changed from Edit on the public app after the organiser PIN. Scores are changed from the sheet or the admin page.
+After that, a score or date saved on the admin page is written to the sheet and shown on every player's phone. Anyone with the app link can still change a photo. Match dates are changed only from `admin.html` after the organiser PIN. Scores are changed from the sheet or the admin page.
 
 A "Remove photo" button appears under a player who has a photo. You can also delete its row in the **Photos** tab. A moved match is listed in the **New dates** tab.
 

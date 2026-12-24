@@ -39,6 +39,7 @@
 
       <nav class="admin-tabs">
         <button type="button" class="tab active" data-admin-tab="league">League</button>
+        <button type="button" class="tab" data-admin-tab="reschedule">Reschedule</button>
         <button type="button" class="tab" data-admin-tab="finals">Finals</button>
       </nav>
 
@@ -52,6 +53,14 @@
           <button type="button" id="adminNextDay" aria-label="Next day">›</button>
         </div>
         <div id="adminLeagueList" class="admin-match-list"></div>
+      </div>
+
+      <div id="adminReschedule" class="hidden">
+        <div class="section-head">
+          <h2>Rescheduled matches</h2>
+          <p>Moved matches leave the league list. Cancel a move to put the match back on its original date.</p>
+        </div>
+        <div id="adminRescheduleList" class="admin-match-list"></div>
       </div>
 
       <div id="adminFinals" class="hidden">

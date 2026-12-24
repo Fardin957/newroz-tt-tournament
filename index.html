@@ -58,37 +58,6 @@
     Players can view scores, ranking and schedule here. Results are updated by the organiser.
   </footer>
 
-  <div id="pinOverlay" class="date-overlay hidden">
-    <form id="pinForm" class="date-dialog">
-      <h3>Organiser PIN</h3>
-      <p>Only the organiser can edit a match.</p>
-      <label class="pin-label">
-        PIN
-        <input id="matchPin" type="password" inputmode="numeric" autocomplete="current-password" required>
-      </label>
-      <p id="pinError" class="admin-error" role="alert"></p>
-      <div class="date-edit-actions">
-        <button type="submit">Unlock</button>
-        <button type="button" id="cancelPin" class="cancel-edit">Cancel</button>
-      </div>
-    </form>
-  </div>
-
-  <div id="editOverlay" class="date-overlay hidden">
-    <div class="date-dialog" role="dialog" aria-label="Change match date">
-      <h3 id="editTitle">Edit match</h3>
-      <p id="editPlayers"></p>
-      <p id="editCurrentDate" class="muted"></p>
-      <div id="editCalendar"></div>
-      <p id="editStatus" class="admin-status" role="status"></p>
-      <div class="date-edit-actions">
-        <button type="button" id="restoreEditDate" class="restore-date hidden">Original date</button>
-        <button type="button" id="closeEdit" class="cancel-edit">Cancel</button>
-      </div>
-      <p id="editOriginalDate" class="muted hidden"></p>
-    </div>
-  </div>
-
   <input type="file" id="photoInput" accept="image/*" hidden>
   <script>
     (function () {

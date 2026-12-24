@@ -660,7 +660,7 @@ img.avatar { object-fit: cover; }
   color: var(--primary);
   border: 1px solid var(--primary);
 }
-.admin-tabs { display: flex; gap: 8px; margin: 8px 0 16px; }
+.admin-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 16px; }
 .admin-match-list { display: grid; gap: 14px; }
 .admin-match {
   background: var(--card);

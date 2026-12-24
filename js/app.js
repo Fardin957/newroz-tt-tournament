@@ -11,11 +11,7 @@
     photoStatus: "",
     filters: { group: "All", player: "Everyone", status: "All" },
     data: null,
-    tables: null,
-    organiserPin: "",
-    pendingEditId: null,
-    editingMatchId: null,
-    calendarMonth: null
+    tables: null
   };
 
   const els = {
@@ -102,18 +98,6 @@
     `;
   }
 
-  function organiserUnlocked() {
-    return state.organiserPin && state.organiserPin === String(config.organiserPin || "");
-  }
-
-  function editButton(match) {
-    return `<button type="button" class="edit-match" data-id="${match.id}">Edit</button>`;
-  }
-
-  function findMatch(id) {
-    return [...state.data.matches, ...state.data.finals].find((match) => match.id === Number(id));
-  }
-
   function matchCard(match) {
     const scores = scoreText(match);
     const winner = engine.winnerName(match);
@@ -121,10 +105,7 @@
       <article class="match-card">
         <div class="match-meta">
           <span><strong>${matchTime(match)}</strong> · Match ${match.id}, Group ${match.group}, Round ${match.round}</span>
-          <span class="match-actions">
-            ${statusPill(matchStatus(match))}
-            ${editButton(match)}
-          </span>
+          ${statusPill(matchStatus(match))}
         </div>
         <div class="table-court">
           <div class="half ${winner === match.player1 ? "won" : ""}">
@@ -387,10 +368,7 @@
       <article class="final-card">
         <div class="match-meta">
           <span>${resolved.label}, ${engine.formatLongDate(resolved.date)}</span>
-          <span class="match-actions">
-            ${statusPill(matchStatus(resolved))}
-            ${editButton(resolved)}
-          </span>
+          ${statusPill(matchStatus(resolved))}
         </div>
         <div class="table-court">
           <div class="half ${winner === resolved.player1 ? "won" : ""}">
@@ -709,10 +687,7 @@
       <article class="match-card">
         <div class="match-meta">
           <span>${title}</span>
-          <span class="match-actions">
-            ${statusPill("Rescheduled")}
-            ${editButton(match)}
-          </span>
+          ${statusPill("Rescheduled")}
         </div>
         <div class="table-court">
           <div class="half ${winner === shown.player1 ? "won" : ""}">
@@ -738,7 +713,7 @@
     els.views.reschedule.innerHTML = `
       <div class="section-head">
         <h2>Rescheduled matches</h2>
-        <p>Matches moved to a new date appear here.</p>
+        <p>Matches moved by the organiser appear here.</p>
       </div>
       <div class="match-grid">
         ${moved.map(rescheduleCard).join("") || "<p class=\"muted\">No rescheduled matches.</p>"}
@@ -761,110 +736,6 @@
     renderFinals();
     renderPlayers();
     showTab(state.tab);
-    bindMatchEditors();
-  }
-
-  function bindMatchEditors() {
-    document.querySelectorAll(".edit-match").forEach((button) => {
-      button.onclick = () => requestEdit(Number(button.dataset.id));
-    });
-  }
-
-  function lockOrganiser() {
-    state.organiserPin = "";
-  }
-
-  function requestEdit(id) {
-    lockOrganiser();
-    state.pendingEditId = id;
-    document.getElementById("pinError").textContent = "";
-    document.getElementById("matchPin").value = "";
-    document.getElementById("pinOverlay").classList.remove("hidden");
-    document.getElementById("matchPin").focus();
-  }
-
-  function closePin() {
-    state.pendingEditId = null;
-    lockOrganiser();
-    document.getElementById("pinOverlay").classList.add("hidden");
-  }
-
-  function calendarHtml(match) {
-    const monthKey = state.calendarMonth || match.date.slice(0, 7);
-    const [year, month] = monthKey.split("-").map(Number);
-    const first = new Date(year, month - 1, 1);
-    const daysInMonth = new Date(year, month, 0).getDate();
-    const title = first.toLocaleDateString("en-GB", { month: "long", year: "numeric" });
-    const blanks = Array.from({ length: first.getDay() }, () => "<span></span>");
-    const days = Array.from({ length: daysInMonth }, (_, index) => {
-      const day = index + 1;
-      const iso = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-      return `<button type="button" class="cal-day ${iso === match.date ? "selected" : ""}" data-date="${iso}">${day}</button>`;
-    });
-    return `
-      <div class="calendar">
-        <div class="cal-nav">
-          <button type="button" id="calPrev" aria-label="Previous month">‹</button>
-          <strong>${title}</strong>
-          <button type="button" id="calNext" aria-label="Next month">›</button>
-        </div>
-        <div class="cal-week"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
-        <div class="cal-grid">${blanks.join("")}${days.join("")}</div>
-      </div>
-    `;
-  }
-
-  function shiftCalendarMonth(step) {
-    const [year, month] = state.calendarMonth.split("-").map(Number);
-    const next = new Date(year, month - 1 + step, 1);
-    state.calendarMonth = `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, "0")}`;
-    openEditor(state.editingMatchId);
-  }
-
-  function openEditor(id) {
-    if (!organiserUnlocked()) return;
-    const match = findMatch(id);
-    if (!match) return;
-    const shown = match.stage === "final"
-      ? engine.resolveFinalPlayers(match, state.tables, state.data.matches.every(engine.matchPlayed))
-      : match;
-    const moved = Boolean(match.originalDate && match.originalDate !== match.date);
-    state.editingMatchId = id;
-    if (!state.calendarMonth) state.calendarMonth = match.date.slice(0, 7);
-    document.getElementById("editTitle").textContent = shown.stage === "final" ? shown.label : `Match ${shown.id}`;
-    document.getElementById("editPlayers").textContent = `${shown.player1} vs ${shown.player2}`;
-    document.getElementById("editCurrentDate").textContent = `Current date: ${engine.formatLongDate(match.date)}. Tap a day to reschedule.`;
-    document.getElementById("editStatus").textContent = "";
-    document.getElementById("editCalendar").innerHTML = calendarHtml(match);
-    document.getElementById("restoreEditDate").classList.toggle("hidden", !moved);
-    document.getElementById("editOriginalDate").classList.toggle("hidden", !moved);
-    document.getElementById("editOriginalDate").textContent = moved ? `Was ${engine.formatLongDate(match.originalDate)}` : "";
-    document.getElementById("calPrev").onclick = () => shiftCalendarMonth(-1);
-    document.getElementById("calNext").onclick = () => shiftCalendarMonth(1);
-    document.getElementById("editCalendar").querySelectorAll(".cal-day").forEach((button) => {
-      button.onclick = () => saveEditedDate(button.dataset.date);
-    });
-    document.getElementById("editOverlay").classList.remove("hidden");
-  }
-
-  function closeEditor() {
-    state.editingMatchId = null;
-    state.calendarMonth = null;
-    lockOrganiser();
-    document.getElementById("editOverlay").classList.add("hidden");
-  }
-
-  async function saveEditedDate(date) {
-    if (!organiserUnlocked()) return;
-    const id = state.editingMatchId;
-    document.getElementById("editStatus").textContent = date ? "Saving new date…" : "Restoring original date…";
-    try {
-      await window.TournamentReschedule.saveDate(id, date, state.organiserPin);
-      closeEditor();
-      await refresh();
-    } catch (error) {
-      document.getElementById("editStatus").textContent = error.message || "The date could not be saved.";
-    }
   }
 
   function showTab(tab) {
@@ -878,7 +749,6 @@
   }
 
   async function refresh() {
-    if (state.editingMatchId || state.pendingEditId) return;
     const [data] = await Promise.all([
       window.TournamentSheet.loadTournament(),
       window.TournamentPhotos.loadPhotos(),
@@ -904,25 +774,6 @@
   });
 
   els.photoInput.addEventListener("change", uploadPhoto);
-  document.getElementById("pinForm").addEventListener("submit", (event) => {
-    event.preventDefault();
-    const pin = document.getElementById("matchPin").value.trim();
-    if (pin !== String(config.organiserPin || "")) {
-      document.getElementById("pinError").textContent = "Wrong PIN.";
-      return;
-    }
-    state.organiserPin = pin;
-    const id = state.pendingEditId;
-    state.pendingEditId = null;
-    document.getElementById("pinOverlay").classList.add("hidden");
-    if (id) openEditor(id);
-  });
-  document.getElementById("cancelPin").onclick = closePin;
-  document.getElementById("closeEdit").onclick = closeEditor;
-  document.getElementById("restoreEditDate").onclick = () => saveEditedDate("");
-  document.getElementById("editOverlay").onclick = (event) => {
-    if (event.target.id === "editOverlay") closeEditor();
-  };
   refresh();
   setInterval(refresh, config.refreshMs);
   setInterval(() => {
