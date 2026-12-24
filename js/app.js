@@ -52,6 +52,11 @@
     return "Upcoming";
   }
 
+  function statusPill(status) {
+    const kind = status === "Finished" ? "done" : status === "Rescheduled" ? "moved" : "soon";
+    return `<span class="pill ${kind}">${status}</span>`;
+  }
+
   function scoreText(match) {
     if (!engine.matchPlayed(match)) return { left: "–", right: "–" };
     return { left: String(match.sets1), right: String(match.sets2) };
@@ -181,7 +186,7 @@
         <div class="match-meta">
           <span><strong>${matchTime(match)}</strong> · Match ${match.id}, Group ${match.group}, Round ${match.round}</span>
           <span class="match-actions">
-            <span class="pill">${matchStatus(match)}</span>
+            ${statusPill(matchStatus(match))}
             ${editButton(match)}
           </span>
         </div>
@@ -448,7 +453,7 @@
         <div class="match-meta">
           <span>${resolved.label}, ${engine.formatLongDate(resolved.date)}</span>
           <span class="match-actions">
-            <span class="pill">${matchStatus(resolved)}</span>
+            ${statusPill(matchStatus(resolved))}
             ${editButton(resolved)}
           </span>
         </div>
@@ -754,7 +759,7 @@
       <article class="match-card">
         <div class="match-meta">
           <span>${title}</span>
-          <span class="pill">Rescheduled</span>
+          ${statusPill("Rescheduled")}
         </div>
         <div class="table-court">
           <div class="half ${winner === shown.player1 ? "won" : ""}">
