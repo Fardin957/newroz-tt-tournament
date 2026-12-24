@@ -5,7 +5,7 @@ window.APP_CONFIG = {
   // Web app URL from Google Apps Script. Empty = photos, scores and new dates stay on this device.
   photoUploadUrl: "",
   // PIN for admin.html. Keep this the same as ORGANISER_PIN in apps-script/Code.gs.
-  organiserPin: "newroz",
+  organiserPin: "123456789",
   refreshMs: 45000,
   startDateTime: "2027-01-03T13:30:00+06:00",
   // Start times of the 1st, 2nd, 3rd and 4th match of every match day.

@@ -232,5 +232,6 @@
   };
 
   const savedPin = sessionStorage.getItem(UNLOCK_KEY);
-  if (savedPin) unlock(savedPin);
+  if (savedPin && savedPin === String(config.organiserPin || "")) unlock(savedPin);
+  else sessionStorage.removeItem(UNLOCK_KEY);
 })();
