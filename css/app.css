@@ -190,6 +190,20 @@ main { padding: 22px 0 40px; }
 }
 .day-nav button:disabled { opacity: 0.45; color: var(--muted); cursor: default; }
 
+.day-stage {
+  position: relative;
+  padding: 16px;
+  border: 1px solid #C9DDD6;
+  border-radius: 20px;
+  background-color: #E7F3EF;
+  background-image: url("../img/table-pattern.svg");
+  background-size: 180px 110px;
+  background-repeat: repeat;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+}
+.day-stage .match-card {
+  background: rgba(255, 255, 255, 0.94);
+}
 .match-grid, .finals-grid, .points-grid, .player-grid {
   display: grid;
   gap: 16px;
@@ -231,13 +245,13 @@ main { padding: 22px 0 40px; }
   position: relative;
   display: grid;
   grid-template-columns: 1fr 10px 1fr;
-  background: var(--primary);
-  border: 2px solid var(--primary-deep);
+  background: #0C5A43 url("../img/table-court.svg") center / 100% 100% no-repeat;
+  border: 3px solid #7A4A24;
   border-radius: 12px;
   overflow: hidden;
   min-height: 168px;
   color: #FFFFFF;
-  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.92);
+  box-shadow: 0 8px 16px rgba(62, 36, 16, 0.18);
 }
 .half {
   display: flex;
@@ -246,10 +260,12 @@ main { padding: 22px 0 40px; }
   justify-content: center;
   gap: 8px;
   padding: 12px;
+  background: transparent;
 }
-.half.won { background: var(--primary-deep); }
+.half.won { background: rgba(8, 42, 32, 0.38); }
 .net {
-  background: repeating-linear-gradient(#FFFFFF 0 5px, rgba(255, 255, 255, 0.28) 5px 7px);
+  background: repeating-linear-gradient(#F8FAFC 0 4px, rgba(51, 65, 85, 0.55) 4px 6px);
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.25);
 }
 .sets { font-size: 28px; font-weight: 800; color: #FFFFFF; }
 .pname { font-weight: 700; text-align: center; color: #FFFFFF; }
@@ -397,6 +413,7 @@ code {
   .match-grid, .finals-grid, .points-grid, .filters, .countdown-grid {
     grid-template-columns: 1fr;
   }
+  .day-stage { padding: 12px; }
   .player-grid { grid-template-columns: 1fr 1fr; }
   .schedule-row { grid-template-columns: 54px 1fr 48px 1fr; }
   .schedule-row .muted { display: none; }

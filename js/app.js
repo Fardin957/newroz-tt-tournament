@@ -276,7 +276,9 @@
         <button type="button" id="nextDay" ${state.dayIndex === dates.length - 1 ? "disabled" : ""}>›</button>
       </div>
       <p id="dateStatus" class="muted" role="status">${state.dateStatus}</p>
-      <div class="match-grid">${dayMatches.map(matchCard).join("") || "<p class=\"muted\">No matches left on this day. Moved matches are on the Reschedule tab.</p>"}</div>
+      <div class="day-stage">
+        <div class="match-grid">${dayMatches.map(matchCard).join("") || "<p class=\"muted\">No matches left on this day. Moved matches are on the Reschedule tab.</p>"}</div>
+      </div>
     `;
     bindDateEditors(els.views.matches);
     renderDateOverlay();
