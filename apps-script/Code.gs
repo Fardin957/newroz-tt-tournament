@@ -8,7 +8,7 @@ var MAX_CHARS = 45000;
 var PHOTO_PATTERN = /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/;
 var DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 // Keep this the same as organiserPin in js/config.js.
-var ORGANISER_PIN = "newroz";
+var ORGANISER_PIN = "123456789";
 
 function doGet() {
   var photos = {};

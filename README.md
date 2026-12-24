@@ -65,4 +65,4 @@ After that, a score or date saved on the admin page is written to the sheet and 
 
 A "Remove photo" button appears under a player who has a photo. You can also delete its row in the **Photos** tab. A moved match is listed in the **New dates** tab.
 
-The default PIN is `newroz`. Change it in both files before you publish if you want a different PIN.
+The organiser PIN is in `js/config.js` and must match `ORGANISER_PIN` in `apps-script/Code.gs`. Change it in both files if you want a different PIN.

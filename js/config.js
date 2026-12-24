@@ -3,7 +3,7 @@ window.APP_CONFIG = {
   sheetId: "1uoLKmSHsbHrmIjcy1De9955px7MKwgjORqtWif8cyok",
   scheduleGid: 0,
   // Web app URL from Google Apps Script. Empty = photos, scores and new dates stay on this device.
-  photoUploadUrl: "",
+  photoUploadUrl: "https://script.google.com/macros/s/AKfycbyVGnO7T8ivcc3JAinrkwgmy4q0qGzRVkfeEfIE2vS_51Tt2afnZvLMNWIEyJNcuAG9_A/exec",
   // PIN for admin.html. Keep this the same as ORGANISER_PIN in apps-script/Code.gs.
   organiserPin: "123456789",
   refreshMs: 45000,
