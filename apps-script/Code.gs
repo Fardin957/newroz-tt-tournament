@@ -13,7 +13,9 @@ var ORGANISER_PIN = "123456789";
 function doGet() {
   var photos = {};
   photoSheet().getDataRange().getValues().forEach(function (row) {
-    if (row[0] && row[1]) photos[row[0]] = row[1];
+    var name = String(row[0] || "").trim();
+    var photo = String(row[1] || "").replace(/\s+/g, "");
+    if (name && name !== "Player" && photo) photos[name] = photo;
   });
   var dates = {};
   dateSheet().getDataRange().getValues().forEach(function (row) {
@@ -73,20 +75,23 @@ function saveScore(body) {
 }
 
 function savePhoto(body) {
-  var name = String(body.name || "");
-  var photo = String(body.photo || "");
+  var name = String(body.name || "").trim();
+  var photo = String(body.photo || "").replace(/\s+/g, "");
   if (playerNames().indexOf(name) === -1) return reply({ ok: false, error: "Unknown player" });
   if (photo && (photo.length > MAX_CHARS || !PHOTO_PATTERN.test(photo))) return reply({ ok: false, error: "Invalid photo" });
 
   var sheet = photoSheet();
-  var names = sheet.getDataRange().getValues().map(function (row) { return row[0]; });
+  ensureHeader(sheet, ["Player", "Photo"]);
+  var names = sheet.getDataRange().getValues().map(function (row) { return String(row[0] || "").trim(); });
   var index = names.indexOf(name);
   if (!photo) {
-    if (index !== -1) sheet.deleteRow(index + 1);
+    if (index !== -1 && names[index] !== "Player") sheet.deleteRow(index + 1);
     return reply({ ok: true });
   }
   var rowNumber = index === -1 ? sheet.getLastRow() + 1 : index + 1;
-  sheet.getRange(rowNumber, 1, 1, 2).setValues([[name, photo]]);
+  var range = sheet.getRange(rowNumber, 1, 1, 2);
+  range.setNumberFormat("@");
+  range.setValues([[name, photo]]);
   return reply({ ok: true });
 }
 
@@ -148,7 +153,9 @@ function formatDate(value) {
 
 function playerNames() {
   var cells = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Schedule").getRange("E5:F12").getValues();
-  return cells.reduce(function (all, row) { return all.concat(row); }, []).filter(String);
+  return cells.reduce(function (all, row) { return all.concat(row); }, [])
+    .map(function (name) { return String(name || "").trim(); })
+    .filter(String);
 }
 
 function photoSheet() {

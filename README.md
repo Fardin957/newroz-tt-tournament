@@ -65,4 +65,6 @@ After that, a score or date saved on the admin page is written to the sheet and 
 
 A "Remove photo" button appears under a player who has a photo. You can also delete its row in the **Photos** tab. A moved match is listed in the **New dates** tab.
 
+A saved photo is stored as a long text code in the **Photos** tab, not as a picture in the cell. After a successful upload the public app should say **Photo saved for [name]. Everyone can see it.** If the page says the photo stayed on this device, or that it did not reach the Google Sheet, hard-refresh and try a JPG or PNG. If you change `apps-script/Code.gs`, paste it into Apps Script again and create a new deployment.
+
 The organiser PIN is in `js/config.js` and must match `ORGANISER_PIN` in `apps-script/Code.gs`. Change it in both files if you want a different PIN.

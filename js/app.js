@@ -635,7 +635,8 @@
       render();
     } catch (error) {
       console.warn("Photo removal failed", error);
-      setPhotoStatus("The photo could not be removed. Please try again.");
+      render();
+      setPhotoStatus(error.message || "The photo could not be removed. Please try again.");
     }
   }
 
@@ -658,7 +659,8 @@
       render();
     } catch (error) {
       console.warn("Photo upload failed", error);
-      setPhotoStatus("The photo could not be uploaded. Try another image or try again.");
+      render();
+      setPhotoStatus(error.message || "The photo could not be uploaded. Try a JPG or PNG, or try again.");
     }
   }
 
