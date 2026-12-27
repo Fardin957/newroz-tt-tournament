@@ -6,6 +6,7 @@ var DATE_TAB = "New dates";
 var SCORE_TAB = "Scores";
 var MAX_CHARS = 45000;
 var PHOTO_PATTERN = /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/;
+var TOKEN_PATTERN = /^[A-Za-z0-9-]{16,80}$/;
 var DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 // Keep this the same as organiserPin in js/config.js.
 var ORGANISER_PIN = "123456789";
@@ -74,24 +75,39 @@ function saveScore(body) {
   return reply({ ok: true });
 }
 
+function hashToken(token) {
+  var raw = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(token || ""), Utilities.Charset.UTF_8);
+  return raw.map(function (byte) {
+    var value = (byte < 0 ? byte + 256 : byte).toString(16);
+    return value.length === 1 ? "0" + value : value;
+  }).join("");
+}
+
 function savePhoto(body) {
   var name = String(body.name || "").trim();
   var photo = String(body.photo || "").replace(/\s+/g, "");
+  var token = String(body.token || "").trim();
   if (playerNames().indexOf(name) === -1) return reply({ ok: false, error: "Unknown player" });
   if (photo && (photo.length > MAX_CHARS || !PHOTO_PATTERN.test(photo))) return reply({ ok: false, error: "Invalid photo" });
+  if (!TOKEN_PATTERN.test(token)) return reply({ ok: false, error: "Only the phone that uploaded this photo can change it" });
 
   var sheet = photoSheet();
-  ensureHeader(sheet, ["Player", "Photo"]);
-  var names = sheet.getDataRange().getValues().map(function (row) { return String(row[0] || "").trim(); });
+  ensureHeader(sheet, ["Player", "Photo", "Key"]);
+  var rows = sheet.getDataRange().getValues();
+  var names = rows.map(function (row) { return String(row[0] || "").trim(); });
   var index = names.indexOf(name);
+  var storedKey = index === -1 ? "" : String(rows[index][2] || "").trim();
+  if (index !== -1 && names[index] !== "Player" && storedKey !== hashToken(token)) {
+    return reply({ ok: false, error: photo ? "Only the phone that uploaded this photo can change it" : "Only the phone that uploaded this photo can remove it" });
+  }
   if (!photo) {
     if (index !== -1 && names[index] !== "Player") sheet.deleteRow(index + 1);
     return reply({ ok: true });
   }
   var rowNumber = index === -1 ? sheet.getLastRow() + 1 : index + 1;
-  var range = sheet.getRange(rowNumber, 1, 1, 2);
+  var range = sheet.getRange(rowNumber, 1, 1, 3);
   range.setNumberFormat("@");
-  range.setValues([[name, photo]]);
+  range.setValues([[name, photo, hashToken(token)]]);
   return reply({ ok: true });
 }
 

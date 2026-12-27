@@ -524,7 +524,7 @@
           <div class="badges">${badges.map((badge) => `<span class="${badgeClass(badge)}">${badge}</span>`).join("")}</div>
         </div>
       </button>
-      ${window.TournamentPhotos.getPhoto(name) ? `<button class="remove-photo" data-player="${name}" type="button">Remove photo</button>` : ""}
+      ${window.TournamentPhotos.canRemove(name) ? `<button class="remove-photo" data-player="${name}" type="button">Remove photo</button>` : ""}
       </div>
     `;
   }
@@ -535,7 +535,7 @@
     return `
       <section class="photo-panel">
         <h3>Add a player's photo</h3>
-        <p>Pick a name, then choose a photo. To remove one, use the button under that player.</p>
+        <p>Pick a name, then choose a photo. Only the phone that uploaded a photo can remove it.</p>
         <div class="photo-controls">
           <select id="photoPlayer" aria-label="Player">
             <option value="">-- Select player --</option>
@@ -628,6 +628,7 @@
   }
 
   async function removePhoto(name) {
+    if (!window.TournamentPhotos.canRemove(name)) return;
     if (!window.confirm(`Remove the photo of ${name}?`)) return;
     try {
       await window.TournamentPhotos.removePhoto(name);

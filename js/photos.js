@@ -2,6 +2,7 @@
   const STORAGE_KEY = "newroz-tt-photos";
   const PENDING_KEY = "newroz-tt-photos-pending";
   const MIGRATED_KEY = "newroz-tt-photos-migrated";
+  const KEYS_KEY = "newroz-tt-photo-keys";
   const SIZE = 256;
   const MAX_CHARS = 45000; // a Google Sheets cell holds at most 50,000
   const PHOTO_PATTERN = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
@@ -40,9 +41,49 @@
     writeJson(PENDING_KEY, pending);
   }
 
-  function markPending(name, photo) {
+  function readKeys() {
+    return readJson(KEYS_KEY) || {};
+  }
+
+  function writeKeys(keys) {
+    writeJson(KEYS_KEY, keys);
+  }
+
+  function getToken(name) {
+    return String(readKeys()[name] || "");
+  }
+
+  function saveToken(name, token) {
+    const keys = readKeys();
+    if (token) keys[name] = token;
+    else delete keys[name];
+    writeKeys(keys);
+  }
+
+  function newToken() {
+    if (global.crypto && crypto.randomUUID) return crypto.randomUUID();
+    const bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+  }
+
+  function ownerToken(name) {
+    const existing = getToken(name);
+    if (existing) return existing;
+    const token = newToken();
+    saveToken(name, token);
+    return token;
+  }
+
+  function pendingEntry(name, value) {
+    if (!value) return { photo: "", token: getToken(name) };
+    if (typeof value === "string") return { photo: value, token: getToken(name) };
+    return { photo: value.photo || "", token: value.token || getToken(name) };
+  }
+
+  function markPending(name, photo, token) {
     const pending = readPending();
-    pending[name] = photo;
+    pending[name] = { photo: photo || "", token: token || "" };
     writePending(pending);
   }
 
@@ -75,6 +116,22 @@
     return cleanPhoto(photos[name]) || null;
   }
 
+  function canRemove(name) {
+    return Boolean(getPhoto(name) && getToken(name));
+  }
+
+  function dropMissingKeys(shared) {
+    const keys = readKeys();
+    let changed = false;
+    Object.keys(keys).forEach((name) => {
+      if (!shared[name] && !readPending()[name]) {
+        delete keys[name];
+        changed = true;
+      }
+    });
+    if (changed) writeKeys(keys);
+  }
+
   async function readStore() {
     const response = await fetch(global.APP_CONFIG.photoUploadUrl, {
       cache: "no-store",
@@ -97,7 +154,7 @@
     const next = { ...shared };
     const pending = readPending();
     Object.keys(pending).forEach((name) => {
-      const photo = pending[name];
+      const photo = pendingEntry(name, pending[name]).photo;
       if (photo) next[name] = photo;
       else delete next[name];
     });
@@ -109,9 +166,11 @@
     const names = Object.keys(pending);
     for (let i = 0; i < names.length; i += 1) {
       const name = names[i];
+      const entry = pendingEntry(name, pending[name]);
       try {
-        await sendShared(name, pending[name]);
+        await sendShared(name, entry.photo, entry.token || getToken(name));
         clearPending(name);
+        if (!entry.photo) saveToken(name, "");
       } catch (error) {
         console.warn("Could not finish a pending photo change", error);
       }
@@ -126,9 +185,10 @@
       const name = names[i];
       const photo = cleanPhoto(photos[name]);
       if (!photo || next[name]) continue;
-      markPending(name, photo);
+      const token = ownerToken(name);
+      markPending(name, photo, token);
       try {
-        await sendShared(name, photo);
+        await sendShared(name, photo, token);
         clearPending(name);
         next[name] = photo;
       } catch (error) {
@@ -150,6 +210,7 @@
       await retryPending();
       let shared = await readStore();
       shared = await migrateLocalPhotos(shared);
+      dropMissingKeys(shared);
       photos = applyPending(shared);
       writeLocal();
     } catch (error) {
@@ -228,7 +289,7 @@
   }
 
   // An empty photo tells the shared store to remove it.
-  async function sendShared(name, photo) {
+  async function sendShared(name, photo, token) {
     if (!isShared()) return;
     let result = null;
     try {
@@ -236,7 +297,7 @@
       const response = await fetch(global.APP_CONFIG.photoUploadUrl, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ name, photo }),
+        body: JSON.stringify({ name, photo, token: token || "" }),
         redirect: "follow",
         cache: "no-store"
       });
@@ -260,23 +321,33 @@
   }
 
   async function savePhoto(name, file) {
+    if (getPhoto(name) && !getToken(name)) {
+      throw new Error("Only the phone that uploaded this photo can change it.");
+    }
     const data = await shrink(file);
+    const token = ownerToken(name);
     photos[name] = data;
     writeLocal();
     if (!isShared()) return;
-    markPending(name, data);
-    await sendShared(name, data);
+    markPending(name, data, token);
+    await sendShared(name, data, token);
     clearPending(name);
   }
 
   async function removePhoto(name) {
+    const token = getToken(name);
+    if (!token) throw new Error("Only the phone that uploaded this photo can remove it.");
     delete photos[name];
     writeLocal();
-    if (!isShared()) return;
-    markPending(name, "");
-    await sendShared(name, "");
+    if (!isShared()) {
+      saveToken(name, "");
+      return;
+    }
+    markPending(name, "", token);
+    await sendShared(name, "", token);
     clearPending(name);
+    saveToken(name, "");
   }
 
-  global.TournamentPhotos = { getPhoto, loadPhotos, savePhoto, removePhoto, isShared };
+  global.TournamentPhotos = { getPhoto, loadPhotos, savePhoto, removePhoto, isShared, canRemove };
 })(window);

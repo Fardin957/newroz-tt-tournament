@@ -61,9 +61,9 @@ The admin page, player photos and postponed dates can stay on one device, or the
 4. Copy the web app URL (ends in `/exec`) into `photoUploadUrl` in `js/config.js`.
 5. Keep `organiserPin` in `js/config.js` the same as `ORGANISER_PIN` in `apps-script/Code.gs`.
 
-After that, a score or date saved on the admin page is written to the sheet and shown on every player's phone. Anyone with the app link can still change a photo. Match dates are changed only from `admin.html` after the organiser PIN. Scores are changed from the sheet or the admin page.
+After that, a score or date saved on the admin page is written to the sheet and shown on every player's phone. Anyone with the app link can add a photo for a player who does not have one yet. Only the phone that uploaded that photo can change or remove it. Other players still see the photo, but they do not see **Remove photo**. Match dates are changed only from `admin.html` after the organiser PIN. Scores are changed from the sheet or the admin page.
 
-A "Remove photo" button appears under a player who has a photo. You can also delete its row in the **Photos** tab. A moved match is listed in the **New dates** tab.
+You can also delete a photo row in the **Photos** tab. That is the fallback if the uploading phone no longer has the remove key. A moved match is listed in the **New dates** tab.
 
 A saved photo is stored as a long text code in the **Photos** tab, not as a picture in the cell. After a successful upload the public app should say **Photo saved for [name]. Everyone can see it.** If the page says the photo stayed on this device, or that it did not reach the Google Sheet, hard-refresh and try a JPG or PNG. If you change `apps-script/Code.gs`, paste it into Apps Script again and create a new deployment.
 
